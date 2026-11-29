@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createMetaViewTracker, trackMetaLead } from "./metaPixel";
+import { analyticsPolicy } from "./analyticsPolicy";
 
 function withPixel(t: { after: (cleanup: () => void) => void }, fbq?: (...args: unknown[]) => void) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
-  Object.defineProperty(globalThis, "window", { configurable: true, value: { fbq } });
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { fbq, location: { href: "https://nia-web.com/ona" } } });
+  analyticsPolicy.resolveIdentity(analyticsPolicy.beginIdentity(), "user");
   t.after(() => {
     if (previous) Object.defineProperty(globalThis, "window", previous);
     else Reflect.deleteProperty(globalThis, "window");

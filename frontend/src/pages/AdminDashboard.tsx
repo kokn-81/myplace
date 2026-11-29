@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { Save, X, UploadCloud, Loader2, LogOut, ArrowLeft, Sun, Moon, Trash2, ShieldCheck, UserCircle, Pencil, BarChart3, Building2, Sparkles } from "lucide-react";
 import { CustomSelect } from "../components/CustomSelect";
@@ -12,6 +12,7 @@ import { PROPERTY_TYPES, isProjectType, formatPropertyTypeLabel } from "../types
 // Seguridad Firebase
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, User } from "firebase/auth";
 import { auth, authPersistenceReady } from "../firebase";
+import { analyticsPolicy } from "../analyticsPolicy";
 
 interface LocalAgent {
   id: string;
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
   const [role, setRole] = useState<AppRole>("user");
   const [roleLoading, setRoleLoading] = useState<boolean>(false);
   const isAdmin = role === "admin";
+  const analyticsStatus = useSyncExternalStore(analyticsPolicy.subscribe, analyticsPolicy.getStatus, () => "pending");
   const [catalog, setCatalog] = useState<any[]>([]);
   const fetchCatalog = useCallback(async () => {
     try {
@@ -678,6 +680,12 @@ export default function AdminDashboard() {
           <p className="text-[var(--text-muted)] dark:text-[var(--text-muted)] mt-2 text-sm flex items-center gap-2">
             Terminal activa. Operador autenticado: <span className="font-bold text-[var(--accent-main)]">{user.displayName}</span>
           </p>
+          {isAdmin && analyticsStatus === "excluded" && (
+            <p className="mt-3 text-sm text-[var(--text-muted)]">
+              Tus visitas en este navegador están excluidas de Google Analytics, Meta y Vercel.
+              La exclusión se conserva al cerrar sesión. Inicia sesión como administrador una vez en cada navegador que uses.
+            </p>
+          )}
         </header>
 
         <form ref={formRef} onSubmit={handleAddProperty} className="bg-[var(--surface-panel)] dark:bg-[var(--surface-panel)] border border-[var(--border-strong)]/35 dark:border-[var(--border-soft)] shadow-[var(--shadow-warm)] rounded-2xl p-8 space-y-8">

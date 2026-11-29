@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MapPage from "./pages/MapPage";
+import SiteAnalytics from "./components/SiteAnalytics";
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const NiaMetricsDashboard = lazy(() => import("./pages/NiaMetricsDashboard"));
 const AdminCatalogDashboard = lazy(() => import("./pages/AdminCatalogDashboard"));
@@ -55,6 +56,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <SiteAnalytics />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<MapPage />} />
