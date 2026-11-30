@@ -1,3 +1,4 @@
+import ProjectContactBar from "./ProjectContactBar";
 import { ProjectContactActions, ProjectContactShortcut } from "./ProjectContactActions";
 import { useInventory, onaInventory } from "../projectInventory";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
@@ -39,7 +40,7 @@ import {
   formatOnaUsd,
 } from "../onaInventory";
 import type { Property } from "../types";
-import { buildWhatsappUrl, CONTACT_WHATSAPP_NUMBER } from "../whatsappMessage";
+import { CONTACT_WHATSAPP_NUMBER } from "../whatsappMessage";
 import { buildOnaContactMessage, type OnaContactIntent } from "../onaContactMessage";
 
 interface Props {
@@ -580,17 +581,6 @@ export default function OnaLanding({ property, onClose }: Props) {
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
-  const trackProjectInquiry = () => {
-    trackMetaLead(property);
-    void recordLeadEvent({
-      action: "contact_tap",
-      propertyRef: property.id,
-      operacion: "Preventa",
-      zona: property.zone || ONA_ZONE,
-      extraFilters: { intencion: "conocer_proyecto", origen: "barra_fija" },
-    });
-  };
-
   const amenity = AMENITY_SLIDES[amenityIndex];
   const mapsQuery = `${property.lat || -17.763513},${property.lng || -63.177111}`;
 
@@ -610,7 +600,7 @@ export default function OnaLanding({ property, onClose }: Props) {
       <div className="relative flex shrink-0 flex-col justify-end overflow-hidden md:h-screen md:w-[44%]" style={{ minHeight: "100svh" }}>
         <img src="/ona/fachada-atardecer.jpg" alt="Fachada completa de ONA Residences" className="absolute inset-0 h-full w-full object-cover object-[center_18%]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-        <div className="relative z-10 px-5 pb-24 pt-16 text-white lg:px-7 lg:pb-7">
+        <div className="relative z-10 px-5 pb-[max(6rem,calc(var(--nia-contact-bar-height,5.5rem)+1rem))] pt-16 text-white lg:px-7 lg:pb-7">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8d5a8] backdrop-blur-md">
               <Sparkles size={12} />
@@ -760,7 +750,7 @@ export default function OnaLanding({ property, onClose }: Props) {
           </section>
 
           <section id="tipologias" className="mt-20 scroll-mt-2 border-t border-stone-200/80 pt-6">
-            <div className="flex h-[calc(100svh-7.25rem)] flex-col gap-3">
+            <div className="flex h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)] flex-col gap-3">
               <div className="shrink-0">
                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9a7b45]"><Layers size={13} /> Tipologías</span>
                 <h3 className="font-serif text-2xl font-light leading-tight text-[#1C1917]">Un proyecto, distintas formas de vivirlo.</h3>
@@ -894,7 +884,7 @@ export default function OnaLanding({ property, onClose }: Props) {
           </section>
 
           <section id="disponibilidad" className="mt-20 scroll-mt-2 space-y-6 border-t border-stone-200/80 pt-6">
-            <div className="flex h-[calc(100svh-7.25rem)] flex-col gap-3">
+            <div className="flex h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)] flex-col gap-3">
               <div className="shrink-0">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#9a7b45]">Disponibilidad</span>
                 <h3 className="font-serif text-2xl font-light leading-tight text-[#1C1917]">Elige tu piso. Acércate a tu próximo hogar.</h3>
@@ -1040,24 +1030,10 @@ export default function OnaLanding({ property, onClose }: Props) {
         </div>
       </div>
 
-      <aside aria-label="Contacto rápido de ONA" className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-between gap-2 border-t border-stone-200 bg-[#f7f5f0]/95 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md sm:gap-3 sm:px-5 lg:left-[44%]">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold leading-tight text-stone-900">¿Te interesa ONA?</p>
-          <p className="mt-0.5 text-[11px] leading-tight text-stone-600">Escríbeme.</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <a href={buildWhatsappUrl("Hola, quiero conocer más del proyecto ONA Residences. ¿Me compartes más información?")} onClick={trackProjectInquiry} target="_blank" rel="noopener noreferrer" aria-label="Consultar ONA Residences por WhatsApp" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#075E54] px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#064c44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075E54] sm:px-3">
-            <img src="/whatsapp.svg" alt="" aria-hidden="true" className="h-4 w-4 shrink-0 brightness-0 invert" />
-            WhatsApp
-          </a>
-          <button type="button" onClick={() => scrollToSection("disponibilidad")} className="min-h-11 rounded-lg bg-[#1C1917] px-2.5 py-2 text-[11px] font-bold uppercase tracking-wide text-white sm:px-3">
-            Elegir unidad
-          </button>
-        </div>
-      </aside>
+      <ProjectContactBar property={property} projectName={"ONA Residences"} shortName="ONA" onChooseUnit={() => scrollToSection("disponibilidad")} />
 
       {showFloatingNav && (
-        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
+        <div className="fixed bottom-[calc(var(--nia-contact-bar-height,5.5rem)+1rem)] right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
           {activeSection !== "cierre" && <ProjectContactShortcut onClick={() => scrollToSection("cierre")} />}
           <button type="button" onClick={() => setShowSectionMenu((open) => !open)} className="relative z-[128] flex h-11 w-11 items-center justify-center rounded-full border border-stone-800/80 bg-stone-900/95 text-white shadow-2xl" aria-label="Secciones">
             {showSectionMenu ? <X size={18} className="text-[#e8d5a8]" /> : <Menu size={18} className="text-[#e8d5a8]" />}

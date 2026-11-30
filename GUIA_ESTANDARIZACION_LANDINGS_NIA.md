@@ -1,9 +1,9 @@
 # N.I.A · Estructura de landing
 
-**Versión:** 2.2 · 28 de noviembre de 2026
+**Versión:** 2.3 · 30 de noviembre de 2026
 
 **Referencia que se copia:** `frontend/src/components/BetonBrutLanding.tsx` (Béton Brut II).  
-**Contacto y cierre:** `ProjectContactActions.tsx` y `projectContact.ts`. El comportamiento aprobado en ONA se aplica a todos los proyectos, incluidos los siete DOMUS.
+**Contacto y cierre:** `ProjectContactBar.tsx`, `ProjectContactActions.tsx` y `projectContact.ts`. La barra fija y las acciones de cierre aprobadas en ONA se aplican a todos los proyectos, incluidos los siete DOMUS.
 **Este archivo manda.** Si una versión anterior de esta guía, o una landing vieja, pide otra cosa, se ignora.
 
 **Qué copia la IA de estructura.** El cascarón, el orden, los botones, los marcos y el flujo.  
@@ -16,7 +16,7 @@ Los datos del proyecto (nombre, dirección, fecha de entrega, precios, unidades,
 ## 0. Regla de una pantalla
 
 1. **Fondo** `#f7f5f0`. **Acento** `#9a7b45`. **Acento oscuro** `#816127`. **Tinta clara** `#e8d5a8`. **Título** `#1C1917`. **Texto** `#57534E`.
-2. **Esmeralda** solo para disponible, copiado y el número de cuota inicial. No se usa `#EA580C`, `#2d6a4f` ni verde de WhatsApp en botones.
+2. **Esmeralda** solo para disponible, copiado y el número de cuota inicial. No se usa `#EA580C` ni `#2d6a4f`. Excepción aprobada: el botón de WhatsApp de la barra fija usa verde oscuro `#075E54`, con icono y texto blancos. Los demás botones conservan la paleta NIA; Garden Zen mantiene su chocolate.
 3. **Móvil:** una columna, scroll único. **Escritorio:** foto fija a la izquierda `md:h-screen md:w-[44%]` y panel derecho `md:h-screen md:overflow-y-auto`. Prohibido `42vh / 58vh`.
 4. **Raíz:** `fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-[#f7f5f0] font-sans text-stone-900 md:flex-row md:overflow-hidden`.
 5. **Panel derecho, contenedor interior:** `mx-auto max-w-xl px-5 py-8 pb-32 md:max-w-3xl md:px-10 md:py-14 md:pb-44 lg:max-w-4xl lg:px-14 xl:max-w-5xl`.
@@ -48,13 +48,13 @@ Los datos del proyecto (nombre, dirección, fecha de entrega, precios, unidades,
 | Capa | z | Dónde | Cuándo se ve |
 | :--- | :--- | :--- | :--- |
 | Cascarón | `z-[100]` | pantalla completa | siempre |
-| Barra inferior | `z-[110]` | `fixed inset-x-0 bottom-0 md:left-[44%]` | se oculta solo cuando la sección activa es `cierre` |
+| Barra inferior | `z-[110]` | `fixed inset-x-0 bottom-0 lg:left-[44%]` | siempre en la landing, incluido `#cierre`; el visor sigue por encima |
 | Compartir y cerrar | `z-[120]` | `fixed right-4 top-4 md:right-7 md:top-7` | siempre. Cerrar solo si la landing se abrió encima del mapa |
-| Menú de secciones | botón `z-[125]` / `z-[128]`, lista `z-[115]` | `fixed bottom-20 right-4 sm:right-6 md:right-8` | el botón aparece cuando la navegación de `#intro` ya pasó (`bottom < 80`). Al volver arriba, el botón y la lista se esconden |
+| Menú de secciones | botón `z-[125]` / `z-[128]`, lista `z-[115]` | `fixed bottom-[calc(var(--nia-contact-bar-height,5.5rem)+1rem)] right-4 sm:right-6 md:right-8` | el botón aparece cuando la navegación de `#intro` ya pasó (`bottom < 80`). Al volver arriba, el botón y la lista se esconden |
 | Acceso a reserva y asesoría | dentro del mismo grupo `z-[125]` | `absolute right-14 top-0`, a la izquierda del menú circular | aparece con el menú de secciones y se oculta en `#cierre`; el visor sigue por encima |
 | Visor | `z-[140]` | `fixed inset-0` | al tocar un departamento, su planta, la ficha o la distribución de pisos |
 
-Nada de la barra tapa el departamento. `#tipologias` y el paso 1 de `#disponibilidad` miden `h-[calc(100svh-7.25rem)]` para terminar arriba de la barra.
+Nada de la barra tapa el departamento. `ProjectContactBar` mide su altura real y publica `--nia-contact-bar-height` en el cascarón. `#tipologias` y el paso 1 de `#disponibilidad` miden `h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)]` para terminar arriba de la barra. Esto contempla nombres largos, texto ampliado y el área segura del móvil.
 
 ---
 
@@ -197,7 +197,7 @@ La fuente de estos números es una sola. Hoy es la lista oficial con fecha. No s
 
 ### `#cierre`
 
-Centrada. Título, un párrafo y dos opciones mediante `ProjectContactActions`. `pb-16`. Al entrar aquí la barra inferior y el acceso circular de WhatsApp desaparecen; el menú de secciones permite volver a otra sección.
+Centrada. Título, un párrafo y dos opciones mediante `ProjectContactActions`. `pb-16`. La barra inferior permanece visible; el acceso circular que baja al cierre se oculta aquí. El menú de secciones permite volver a otra sección.
 
 1. **Reservar unidad elegida.** Botón negro; debajo del rótulo muestra el código y piso elegidos, o el modelo y la banda de pisos cuando eso es lo que publica la fuente. En Garden Zen conserva el chocolate. No inventa un código de unidad ni un piso exacto.
 2. **Agendar asesoría por WhatsApp.** Botón blanco con borde, icono negro y texto oscuro. Siempre disponible, incluso si la unidad está vendida, reservada o todavía no se eligió una.
@@ -246,13 +246,22 @@ Archivos: vista del departamento en `/…/modelos/{id}.jpg`. Planta, con la unid
 
 ## 7. Barra inferior
 
-`fixed inset-x-0 bottom-0 z-[110] border-t bg-[#f7f5f0]/95 backdrop-blur-md md:left-[44%]`.
+Usar **`ProjectContactBar`**, sin copiar una variante local. Se muestra desde la portada hasta el cierre. En móvil ocupa todo el ancho; desde `lg`, comienza en el 44% para respetar la fachada fija de escritorio. Conserva el fondo NIA al 95% y el fondo cálido de Garden Zen.
 
-Izquierda: `Desde USD {precio más bajo} · {entrega}`. Debajo, en `sm` o más, una línea corta sobre la reserva. Si el material no publica el monto de la seña, esa línea no inventa un número.
+**Izquierda:** `¿Te interesa {nombre del proyecto}?` y debajo el texto exacto **Habla con un asesor**. ONA puede usar su nombre corto en la pregunta. Esta zona invita al contacto; no muestra precio, fecha de entrega ni monto de reserva.
 
-Derecha: Brochure y Elegir unidad.
+**Derecha:** dos acciones con altura táctil mínima de 44 px:
 
-Se oculta cuando `activeSection === "cierre"`.
+1. **WhatsApp:** botón verde oscuro `#075E54`, icono blanco `/whatsapp.svg`, enlace directo al WhatsApp central configurado en `CONTACT_WHATSAPP_NUMBER`. Abre el chat con el mensaje preparado: `Hola, quiero conocer más del proyecto {nombre completo}. ¿Me compartes más información?`. El visitante envía el mensaje desde WhatsApp. No se exige elegir una unidad ni se agrega la unidad que el cotizador selecciona por defecto.
+2. **Elegir unidad:** conserva el acceso al apartado `#disponibilidad` del proyecto. Negro en la paleta general y chocolate en Garden Zen.
+
+El brochure sigue accesible dentro de `#intro`. La barra contempla `env(safe-area-inset-bottom,0px)`. Su altura medida reserva espacio para los planos y deja el menú flotante un rem por encima; no se fija la separación a una altura supuesta. En móvil, el texto de portada reserva al menos seis rem al pie y, si la barra crece, su altura más un rem: `pb-[max(6rem,calc(var(--nia-contact-bar-height,5.5rem)+1rem))]`. En escritorio conserva `lg:pb-7`, porque la barra ocupa el panel derecho.
+
+> **Comentario de Codex · Actualización del 30 de noviembre de 2026: WhatsApp permanente y consulta general.**
+>
+> El usuario aprobó la prueba de ONA, cambió «Escríbeme» por **«Habla con un asesor»** y pidió aplicar el comportamiento a todos los proyectos subidos. La barra compartida reemplaza el botón de brochure por WhatsApp y el resumen de precio/entrega por una invitación a conversar. Permanece también en el cierre. Cada enlace y registro de contacto identifica el proyecto correcto, incluidos los siete DOMUS.
+>
+> El contacto de esta barra es una consulta general: `intencion=conocer_proyecto`, `origen=barra_fija`, con el identificador del proyecto. No transmite unidad, piso, plan, adicionales ni presupuesto de una selección incidental. El clic mantiene un solo evento Meta `Lead` y respeta la exclusión de administradores. Las acciones de cotizar, reservar y agendar asesoría conservan sus mensajes propios.
 
 ---
 
@@ -260,8 +269,8 @@ Se oculta cuando `activeSection === "cierre"`.
 
 1. Precios, metrajes, estados y adicionales salen del material oficial. Una unidad vendida sin precio publicado no muestra un número.
 2. Parqueo y moto van fuera del precio por metro.
-3. Los mensajes de WhatsApp tienen tres líneas. La consulta del cotizador conserva unidad, plan y pregunta. La reserva conserva los datos de unidad/modelo, piso o banda, plan y adicionales, y pide confirmar disponibilidad y coordinar la reserva. La asesoría identifica el proyecto, expresa el interés en comparar opciones y pide horarios, sin atribuir una unidad ni un presupuesto. No se repiten los tres montos ni se inventan cargos.
-4. El acceso flotante solo desplaza la página. El lead se registra cuando se toca una acción que abre WhatsApp. En `extraFilters.intencion`, usar `consulta_unidad`, `reserva` o `asesoria`, conservando el identificador del proyecto también cuando es un slug. La asesoría no lleva unidad, plan ni presupuesto de una selección incidental. Mantener un solo evento Meta `Lead` por clic de contacto.
+3. Los mensajes del cotizador, la reserva y la asesoría tienen tres líneas. La consulta del cotizador conserva unidad, plan y pregunta. La reserva conserva los datos de unidad/modelo, piso o banda, plan y adicionales, y pide confirmar disponibilidad y coordinar la reserva. La asesoría identifica el proyecto, expresa el interés en comparar opciones y pide horarios, sin atribuir una unidad ni un presupuesto. La consulta general de la barra usa el mensaje breve del apartado 7. No se repiten los tres montos ni se inventan cargos.
+4. El acceso flotante solo desplaza la página. El lead se registra cuando se toca una acción que abre WhatsApp. En `extraFilters.intencion`, usar `consulta_unidad`, `reserva`, `asesoria` o `conocer_proyecto`, conservando el identificador del proyecto también cuando es un slug. La asesoría y la consulta general no llevan unidad, plan ni presupuesto de una selección incidental. Mantener un solo evento Meta `Lead` por clic de contacto.
 5. Compartir usa `https://{origen}/{slug}`, no una URL de otro proyecto.
 6. La portada del mapa y la imagen OG usan la misma fachada completa.
 
@@ -274,7 +283,7 @@ Se oculta cuando `activeSection === "cierre"`.
 - Compartir dentro de la barra inferior.
 - Brochure arriba a la derecha.
 - Hero que cambia de foto al hacer scroll.
-- Paleta naranja, verde de marca o botones verde WhatsApp.
+- Paleta naranja o verde de marca fuera del botón de WhatsApp autorizado en la barra fija.
 - Partir el escritorio en 42 / 58.
 - Caja de “lista de precios” al lado de Entrega. Ahí va la constructora, o el colaborador si el proyecto ya usa esa palabra.
 - Bloque de color debajo o al lado de la fachada. La portada es la foto, con degradado solo donde va el texto.
@@ -292,15 +301,15 @@ Se oculta cuando `activeSection === "cierre"`.
 
 1. Escritorio 44 / 56. Móvil, una columna. La fachada llena la columna. El texto va sobre un degradado al pie. No hay bloque de color.
 2. Arriba a la derecha: Compartir y, si aplica, Cerrar. Nada más.
-3. Barra inferior: desde, entrega, Brochure, Elegir unidad. Oculta en `#cierre`. Sin compartir.
-4. Menú circular negro y acceso de WhatsApp escondidos hasta pasar la navegación de `#intro`. El icono de WhatsApp baja al cierre y se oculta allí.
+3. Barra inferior compartida: pregunta sobre el proyecto, Habla con un asesor, WhatsApp directo y Elegir unidad. Visible también en `#cierre`. El brochure está en `#intro`; la barra no muestra precio ni entrega.
+4. Menú circular negro y acceso al cierre escondidos hasta pasar la navegación de `#intro`. El acceso circular baja al cierre y se oculta allí; el WhatsApp directo de la barra permanece disponible.
 5. Nueve secciones, en el orden de la tabla del apartado 0.
 6. `h2` de `#intro` empieza con “Vive en {nombre}.”
 7. `#tipologias` y el paso 1 muestran el departamento entero y la franja de planta, arriba de la barra.
 8. El visor tapa la pantalla y tiene Departamento, Planta y Ficha.
 9. `#disponibilidad` tiene cuatro pasos y una cotización de tres columnas. Contado muestra `—` en el saldo.
 10. No hay Insights, no hay plusvalía, no hay “en vivo” si no hay Excel.
-11. El cierre ofrece reservar la selección y agendar asesoría por WhatsApp. La reserva de una selección no disponible está deshabilitada. Cada mensaje tiene tres líneas y conserva el proyecto correcto.
+11. El cierre ofrece reservar la selección y agendar asesoría por WhatsApp. La reserva de una selección no disponible está deshabilitada. Estos mensajes tienen tres líneas y conservan el proyecto correcto; la barra permanente ofrece además su consulta general breve, independiente de la selección.
 
 ## 11. Experiencia móvil del catálogo
 

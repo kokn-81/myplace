@@ -1,6 +1,23 @@
 import type { LeadEventInput } from "./leadTracking";
+import { buildWhatsappUrl } from "./whatsappMessage";
 
 export type ProjectContactIntent = "inquiry" | "reserve" | "advice";
+
+export function buildProjectInquiry({ projectName, propertyRef, zone }: {
+  projectName: string;
+  propertyRef: string | number;
+  zone?: string;
+}) {
+  const message = `Hola, quiero conocer más del proyecto ${projectName}. ¿Me compartes más información?`;
+  const lead: LeadEventInput = {
+    action: "contact_tap",
+    propertyRef,
+    operacion: "Preventa",
+    zona: zone,
+    extraFilters: { proyecto: String(propertyRef), intencion: "conocer_proyecto", origen: "barra_fija" },
+  };
+  return { url: buildWhatsappUrl(message), lead };
+}
 
 export function buildProjectContactMessage({ intent, projectName, inquiryText, canReserve }: {
   intent: ProjectContactIntent;

@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildProjectContactMessage, projectContactLeadInput } from "./projectContact";
+import { buildProjectContactMessage, projectContactLeadInput, buildProjectInquiry } from "./projectContact";
 
 const inquiryText = "Hola, vengo de N.I.A. Quiero la unidad 411, piso 4, modelo elegido en Westgate Tower.\nPlan: Inicial 30%, con parqueo.\n¿Sigue disponible?";
 const context = { projectName: "Westgate Tower", inquiryText, canReserve: true };
+
+test("la consulta de la barra identifica el proyecto y no transmite una selección incidental", () => {
+  for (const [propertyRef, projectName] of [["5", "ONA Residences"], ["domus-black", "DOMUS Black"], ["domus-gold", "DOMUS Gold"], ["alpha-luxe", "Alpha by Luxe Design"], ["garden-zen", "Garden Zen"]]) {
+    const context = { propertyRef, projectName, zone: "Equipetrol", presupuesto: "USD 100000", unidad: "504", plan: "plan30", furnished: true };
+    const inquiry = buildProjectInquiry(context);
+    const url = new URL(inquiry.url);
+    assert.equal(url.pathname, "/59157015854");
+    assert.equal(url.searchParams.get("text"), `Hola, quiero conocer más del proyecto ${projectName}. ¿Me compartes más información?`);
+    assert.deepEqual(inquiry.lead, { action: "contact_tap", propertyRef, operacion: "Preventa", zona: "Equipetrol", extraFilters: { proyecto: propertyRef, intencion: "conocer_proyecto", origen: "barra_fija" } });
+    assert.equal("presupuesto" in inquiry.lead, false);
+  }
+});
 
 test("reservar conserva la unidad, piso, plan y adicionales del cotizador sin añadir importes", () => {
   const result = buildProjectContactMessage({ ...context, intent: "reserve" })!;

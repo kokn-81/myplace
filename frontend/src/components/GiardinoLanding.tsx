@@ -1,3 +1,4 @@
+import ProjectContactBar from "./ProjectContactBar";
 import { ProjectContactActions, ProjectContactShortcut } from "./ProjectContactActions";
 import { buildProjectContactMessage, projectContactLeadInput, type ProjectContactIntent } from "../projectContact";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
@@ -274,7 +275,7 @@ export default function GiardinoLanding({ property, onClose }: Props) {
       <div className="relative flex shrink-0 flex-col justify-end overflow-hidden md:h-screen md:w-[44%]" style={{ minHeight: "100svh" }}>
         <img src="/giardino/fachada.jpg" alt="Fachada de Giardino" className="absolute inset-0 h-full w-full object-cover object-center" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-        <div className="relative z-10 w-full min-w-0 px-4 pb-24 pt-16 text-white sm:px-5 lg:px-7 lg:pb-7">
+        <div className="relative z-10 w-full min-w-0 px-4 pb-[max(6rem,calc(var(--nia-contact-bar-height,5.5rem)+1rem))] pt-16 text-white sm:px-5 lg:px-7 lg:pb-7">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8d5a8] backdrop-blur-md">
               <Sparkles size={12} />
@@ -326,6 +327,9 @@ export default function GiardinoLanding({ property, onClose }: Props) {
                 Una terraza propia cambia la forma de disfrutar tu hogar. En Giardino puedes elegir 1 habitación en Vita o 2 y 3 habitaciones en Residenza, sobre Av. San Martín y el 3.er anillo. Compara distribuciones, vistas y tamaños de terraza hasta encontrar el espacio que va contigo.
               </p>
             </div>
+            <a href={GIARDINO_CONFIG.brochurePdfUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-xs font-semibold uppercase tracking-wider text-stone-800">
+              <Download size={15} className="text-[#9a7b45]" /> Brochure
+            </a>
             <div ref={introNavRef} className="flex gap-2 overflow-x-auto pb-1">
               {SECTIONS.slice(1, -1).map((section) => (
                 <button key={section.id} type="button" onClick={() => scrollToSection(section.id)} className="shrink-0 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700">{section.label}</button>
@@ -406,7 +410,7 @@ export default function GiardinoLanding({ property, onClose }: Props) {
           </section>
 
           <section id="disponibilidad" className="mt-20 scroll-mt-6 border-t border-stone-200/80 pt-6">
-            <div className="flex h-[calc(100svh-7.25rem)] flex-col gap-3">
+            <div className="flex h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)] flex-col gap-3">
               <div className="shrink-0">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#9a7b45]">Disponibilidad</span>
                 <h3 className="mt-1 font-serif text-2xl font-light text-[#1C1917]">Encuentra tu combinación de espacio y vista.</h3>
@@ -520,26 +524,10 @@ export default function GiardinoLanding({ property, onClose }: Props) {
         </div>
       </div>
 
-      {activeSection !== "cierre" && (
-        <div className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-between gap-2 border-t border-stone-200 bg-[#f7f5f0]/95 px-3 py-2.5 backdrop-blur-md sm:px-5 sm:py-3 md:left-[44%]">
-          <div className="min-w-0">
-            <p className="text-[11px] leading-tight text-stone-700 sm:text-xs">{selectedUnit ? `USD ${formatGiardinoUsd(selectedUnit.cash)}` : `Desde USD ${formatGiardinoUsd(fromAny)}`}</p>
-            <p className="text-[10px] text-stone-500">Reserva 15%</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <a href={GIARDINO_CONFIG.brochurePdfUrl} target="_blank" rel="noopener noreferrer" aria-label="Brochure" className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2 py-2 text-[10px] font-semibold uppercase text-stone-800 sm:text-[11px] sm:tracking-wider">
-              <Download size={14} className="text-[#9a7b45]" />
-              <span className="hidden sm:inline">Brochure</span>
-            </a>
-            <button type="button" onClick={() => scrollToSection("disponibilidad")} className="rounded-lg bg-[#1C1917] px-2 py-2 text-[10px] font-bold uppercase text-white sm:px-2.5 sm:text-[11px] sm:tracking-wider">
-              Elegir unidad
-            </button>
-          </div>
-        </div>
-      )}
+      <ProjectContactBar property={property} projectName={"Giardino"} onChooseUnit={() => scrollToSection("disponibilidad")} />
 
       {showFloatingNav && (
-        <div className="fixed bottom-20 right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
+        <div className="fixed bottom-[calc(var(--nia-contact-bar-height,5.5rem)+1rem)] right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
           {activeSection !== "cierre" && <ProjectContactShortcut onClick={() => scrollToSection("cierre")} />}
 
           <button type="button" onClick={() => setShowSectionMenu((open) => !open)} className="relative z-[128] flex h-11 w-11 items-center justify-center rounded-full border border-stone-800/80 bg-stone-900/95 text-white shadow-2xl" aria-label="Secciones">

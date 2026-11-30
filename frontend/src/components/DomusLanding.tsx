@@ -1,3 +1,4 @@
+import ProjectContactBar from "./ProjectContactBar";
 import { ProjectContactActions, ProjectContactShortcut } from "./ProjectContactActions";
 import { buildProjectContactMessage, projectContactLeadInput, type ProjectContactIntent } from "../projectContact";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
@@ -733,11 +734,6 @@ export default function DomusLanding({ property, onClose }: Props) {
       price: minListed(list),
     };
   });
-  const barText = selectedCash != null
-    ? `USD ${formatUsd(selectedCash)}${meta.delivery ? ` · ${meta.delivery}` : ""}`
-    : fromAny != null
-      ? `Desde USD ${formatUsd(fromAny)}${meta.delivery ? ` · ${meta.delivery}` : ""}`
-      : meta.delivery || "Sin unidades disponibles en la lista";
 
   return (
     <div className="nia-project-landing fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-y-contain bg-[#f7f5f0] font-sans text-stone-900 md:flex-row md:overflow-hidden">
@@ -755,7 +751,7 @@ export default function DomusLanding({ property, onClose }: Props) {
       <div className="relative flex shrink-0 flex-col justify-end overflow-hidden md:h-screen md:w-[44%]" style={{ minHeight: "100svh" }}>
         <img src={meta.hero} alt={`Fachada de ${display}`} className="absolute inset-0 h-full w-full object-cover object-center" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-        <div className="relative z-10 px-5 pb-24 pt-16 text-white lg:px-7 lg:pb-7">
+        <div className="relative z-10 px-5 pb-[max(6rem,calc(var(--nia-contact-bar-height,5.5rem)+1rem))] pt-16 text-white lg:px-7 lg:pb-7">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8d5a8] backdrop-blur-md">
               <Sparkles size={12} />
@@ -906,7 +902,7 @@ export default function DomusLanding({ property, onClose }: Props) {
           </section>
 
           <section id="tipologias" className="mt-20 scroll-mt-2 border-t border-stone-200/80 pt-6">
-            <div className="flex h-[calc(100svh-7.25rem)] flex-col gap-3">
+            <div className="flex h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)] flex-col gap-3">
               <div className="shrink-0">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#9a7b45]">Tipologías</span>
                 <h3 className="font-serif text-2xl font-light leading-tight text-[#1C1917]">{copy.typologiesTitle}</h3>
@@ -1050,7 +1046,7 @@ export default function DomusLanding({ property, onClose }: Props) {
           </section>
 
           <section id="disponibilidad" className="mt-20 scroll-mt-2 space-y-6 border-t border-stone-200/80 pt-6">
-            <div className="flex h-[calc(100svh-7.25rem)] flex-col gap-3">
+            <div className="flex h-[calc(100svh-var(--nia-contact-bar-height,5.5rem)-1.75rem)] flex-col gap-3">
               <div className="shrink-0">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#9a7b45]">Disponibilidad</span>
                 <h3 className="font-serif text-2xl font-light leading-tight text-[#1C1917]">{copy.availabilityTitle}</h3>
@@ -1228,25 +1224,10 @@ export default function DomusLanding({ property, onClose }: Props) {
         </div>
       </div>
 
-      {activeSection !== "cierre" && (
-        <div className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-between gap-3 border-t border-stone-200 bg-[#f7f5f0]/95 px-5 py-3 backdrop-blur-md md:left-[44%]">
-          <div>
-            <p className="text-xs text-stone-700">{barText}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <a href={meta.brochure} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-stone-800">
-              <Download size={14} className="text-[#9a7b45]" />
-              Brochure
-            </a>
-            <button type="button" onClick={() => scrollToSection("disponibilidad")} className="rounded-lg bg-[#1C1917] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white">
-              Elegir unidad
-            </button>
-          </div>
-        </div>
-      )}
+      <ProjectContactBar property={property} projectName={display} onChooseUnit={() => scrollToSection("disponibilidad")} />
 
       {showFloatingNav && (
-        <div className="fixed bottom-20 right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
+        <div className="fixed bottom-[calc(var(--nia-contact-bar-height,5.5rem)+1rem)] right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
           {activeSection !== "cierre" && <ProjectContactShortcut onClick={() => scrollToSection("cierre")} />}
 
           <button type="button" onClick={() => setShowSectionMenu((open) => !open)} className="relative z-[128] flex h-11 w-11 items-center justify-center rounded-full border border-stone-800/80 bg-stone-900/95 text-white shadow-2xl" aria-label="Secciones">
