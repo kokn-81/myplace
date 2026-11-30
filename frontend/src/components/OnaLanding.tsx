@@ -39,7 +39,7 @@ import {
   formatOnaUsd,
 } from "../onaInventory";
 import type { Property } from "../types";
-import { CONTACT_WHATSAPP_NUMBER } from "../whatsappMessage";
+import { buildWhatsappUrl, CONTACT_WHATSAPP_NUMBER } from "../whatsappMessage";
 import { buildOnaContactMessage, type OnaContactIntent } from "../onaContactMessage";
 
 interface Props {
@@ -580,6 +580,17 @@ export default function OnaLanding({ property, onClose }: Props) {
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
+  const trackProjectInquiry = () => {
+    trackMetaLead(property);
+    void recordLeadEvent({
+      action: "contact_tap",
+      propertyRef: property.id,
+      operacion: "Preventa",
+      zona: property.zone || ONA_ZONE,
+      extraFilters: { intencion: "conocer_proyecto", origen: "barra_fija" },
+    });
+  };
+
   const amenity = AMENITY_SLIDES[amenityIndex];
   const mapsQuery = `${property.lat || -17.763513},${property.lng || -63.177111}`;
 
@@ -1029,26 +1040,24 @@ export default function OnaLanding({ property, onClose }: Props) {
         </div>
       </div>
 
-      {activeSection !== "cierre" && (
-        <div className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-between gap-3 border-t border-stone-200 bg-[#f7f5f0]/95 px-5 py-3 backdrop-blur-md lg:left-[44%]">
-          <div>
-            <p className="text-xs text-stone-700">{selectedCash != null ? `USD ${formatOnaUsd(selectedCash)} · ${ONA_DELIVERY}` : fromAny == null ? ONA_DELIVERY : `Desde USD ${formatOnaUsd(fromAny)} · ${ONA_DELIVERY}`}</p>
-            <p className="hidden text-[10px] font-medium text-[#9a7b45] sm:block">Reserva USD {formatOnaUsd(ONA_RESERVE_USD)}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <a href={ONA_BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-stone-800">
-              <Download size={14} className="text-[#9a7b45]" />
-              Brochure
-            </a>
-            <button type="button" onClick={() => scrollToSection("disponibilidad")} className="rounded-lg bg-[#1C1917] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white">
-              Elegir unidad
-            </button>
-          </div>
+      <aside aria-label="Contacto rápido de ONA" className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-between gap-2 border-t border-stone-200 bg-[#f7f5f0]/95 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md sm:gap-3 sm:px-5 lg:left-[44%]">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold leading-tight text-stone-900">¿Te interesa ONA?</p>
+          <p className="mt-0.5 text-[11px] leading-tight text-stone-600">Escríbeme.</p>
         </div>
-      )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <a href={buildWhatsappUrl("Hola, quiero conocer más del proyecto ONA Residences. ¿Me compartes más información?")} onClick={trackProjectInquiry} target="_blank" rel="noopener noreferrer" aria-label="Consultar ONA Residences por WhatsApp" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#075E54] px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#064c44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075E54] sm:px-3">
+            <img src="/whatsapp.svg" alt="" aria-hidden="true" className="h-4 w-4 shrink-0 brightness-0 invert" />
+            WhatsApp
+          </a>
+          <button type="button" onClick={() => scrollToSection("disponibilidad")} className="min-h-11 rounded-lg bg-[#1C1917] px-2.5 py-2 text-[11px] font-bold uppercase tracking-wide text-white sm:px-3">
+            Elegir unidad
+          </button>
+        </div>
+      </aside>
 
       {showFloatingNav && (
-        <div className="fixed bottom-20 right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-4 z-[125] flex flex-col items-end sm:right-6 md:right-8">
           {activeSection !== "cierre" && <ProjectContactShortcut onClick={() => scrollToSection("cierre")} />}
           <button type="button" onClick={() => setShowSectionMenu((open) => !open)} className="relative z-[128] flex h-11 w-11 items-center justify-center rounded-full border border-stone-800/80 bg-stone-900/95 text-white shadow-2xl" aria-label="Secciones">
             {showSectionMenu ? <X size={18} className="text-[#e8d5a8]" /> : <Menu size={18} className="text-[#e8d5a8]" />}

@@ -42,3 +42,26 @@ test("el acceso flotante apunta al cierre y conserva el icono y el tamaño táct
   assert.match(html, /\/whatsapp.svg/);
   assert.doesNotMatch(html, /wa\.me|target="_blank"/);
 });
+
+test("ONA prueba WhatsApp directo en la barra fija con una consulta general, sin unidad ni precio por defecto", () => {
+  const property: Property = { id: "5", title: "ONA Residences", description: "", price: 0, rooms: 1, bathrooms: 1, area: "Los Cusis", lat: -17.76, lng: -63.17, type: "Proyecto (preventa)", operation: "Venta", currency: "USD", images: [], amenities: [] };
+  const html = renderToStaticMarkup(<ProjectLandingPage property={property} onClose={() => {}} />);
+  const bar = html.match(/<aside aria-label="Contacto rápido de ONA"[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(bar);
+  assert.match(bar, /fixed inset-x-0 bottom-0/);
+  assert.match(bar, /Te interesa ONA/);
+  assert.match(bar, /Escríbeme/);
+  assert.match(bar, /Elegir unidad/);
+  assert.match(bar, /\/whatsapp.svg/);
+  assert.doesNotMatch(bar, /Brochure|USD|Junio|2028/);
+  const link = bar.match(/<a href="([^"]+)"[^>]*>/)?.[0];
+  assert.ok(link);
+  assert.match(link, /target="_blank"/);
+  const url = new URL(link.match(/href="([^"]+)"/)![1]);
+  assert.equal(url.origin, "https://wa.me");
+  assert.equal(url.pathname, "/59157015854");
+  assert.equal(url.searchParams.get("text"), "Hola, quiero conocer más del proyecto ONA Residences. ¿Me compartes más información?");
+  assert.doesNotMatch(url.searchParams.get("text")!, /unidad|piso|Plan:|USD/);
+  // The brochure remains available inside the project presentation.
+  assert.match(html, />Brochure<|>\s*Brochure\s*</);
+});
